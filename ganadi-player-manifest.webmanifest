@@ -1,0 +1,25 @@
+{
+  "name": "Ganadi Music",
+  "short_name": "Ganadi Music",
+  "description": "Spotify 연동 가나디 풀스크린 음악 플레이어",
+  "start_url": "./ganadi-player.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#171019",
+  "theme_color": "#171019",
+  "icons": [
+    {
+      "src": "./ganadi-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./ganadi-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
