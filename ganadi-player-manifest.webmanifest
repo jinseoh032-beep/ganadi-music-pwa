@@ -1,7 +1,7 @@
 {
   "name": "Ganadi Music",
   "short_name": "Ganadi Music",
-  "description": "Spotify 연동 가나디 풀스크린 음악 플레이어",
+  "description": "YouTube 검색 가나디 풀스크린 음악 플레이어",
   "start_url": "./ganadi-player.html",
   "scope": "./",
   "display": "standalone",

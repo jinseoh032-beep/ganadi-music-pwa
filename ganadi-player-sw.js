@@ -1,4 +1,4 @@
-const CACHE_NAME = "ganadi-music-v9";
+const CACHE_NAME = "ganadi-music-v11";
 
 const APP_ASSETS = [
   "./ganadi-player.html",
@@ -6,9 +6,7 @@ const APP_ASSETS = [
   "./ganadi-inner.png",
   "./ganadi-player-update.json",
   "./ganadi-icon-192.png",
-  "./ganadi-icon-512.png",
-  "./spotify-pwa-deploy-guide.txt",
-  "./spotify-setup.txt"
+  "./ganadi-icon-512.png"
 ];
 
 self.addEventListener("install", (event) => {

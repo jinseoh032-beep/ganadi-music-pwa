@@ -11,20 +11,20 @@
   <link rel="apple-touch-icon" href="./ganadi-icon-192.png">
   <style>
     :root {
-      --ink: #fff;
-      --muted: rgba(255,255,255,.62);
-      --a: #6a2737;
-      --b: #24152d;
+      --a: #5d2637;
+      --b: #23172e;
       --c: #10131d;
+      --white: #fff;
+      --muted: rgba(255,255,255,.62);
     }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
     body {
-      color: var(--ink);
+      color: var(--white);
       background:
-        radial-gradient(circle at 18% 22%, var(--a), transparent 38%),
-        radial-gradient(circle at 78% 78%, var(--b), transparent 42%),
-        linear-gradient(135deg, var(--c), #09090b);
+        radial-gradient(circle at 18% 18%, var(--a), transparent 38%),
+        radial-gradient(circle at 82% 82%, var(--b), transparent 42%),
+        linear-gradient(135deg, var(--c), #08080a);
       font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       transition: background 1.2s ease;
     }
@@ -39,6 +39,7 @@
     button, input { font: inherit; }
     button { color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
     [hidden] { display: none !important; }
+
     .app {
       position: relative;
       z-index: 1;
@@ -49,24 +50,82 @@
       grid-template-columns: 48% 52%;
       overflow: hidden;
     }
+    .search {
+      position: fixed;
+      left: 50%;
+      top: 18px;
+      z-index: 60;
+      width: min(520px, calc(100% - 260px));
+      display: grid;
+      grid-template-columns: 1fr 42px;
+      gap: 8px;
+      transform: translateX(-50%);
+    }
+    .search input {
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 21px;
+      padding: 0 16px;
+      outline: none;
+      background: rgba(20,20,24,.72);
+      color: #fff;
+      backdrop-filter: blur(14px);
+    }
+    .search input::placeholder { color: rgba(255,255,255,.45); }
+    .search button {
+      width: 42px;
+      height: 42px;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 50%;
+      background: rgba(20,20,24,.72);
+      backdrop-filter: blur(14px);
+    }
     .window-actions {
       position: fixed;
       right: 16px;
-      top: 12px;
-      z-index: 50;
+      top: 18px;
+      z-index: 60;
       display: flex;
       gap: 7px;
     }
-    .window-actions button {
-      width: 28px;
-      height: 28px;
-      display: grid;
-      place-items: center;
+    .window-actions button,
+    .install-button,
+    .settings-button,
+    .sticker-button {
+      height: 38px;
       border: 1px solid rgba(255,255,255,.14);
-      border-radius: 50%;
-      background: rgba(0,0,0,.24);
-      backdrop-filter: blur(12px);
+      border-radius: 19px;
+      background: rgba(20,20,24,.72);
+      backdrop-filter: blur(14px);
     }
+    .window-actions button {
+      width: 38px;
+      border-radius: 50%;
+    }
+    .install-button {
+      position: fixed;
+      right: 92px;
+      top: 18px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+    .settings-button,
+    .sticker-button {
+      position: fixed;
+      z-index: 40;
+      bottom: 18px;
+      width: 40px;
+      border-radius: 50%;
+      color: #fff;
+    }
+    .settings-button { left: 18px; }
+    .sticker-button { left: 70px; }
+
     .player-side {
       position: relative;
       display: grid;
@@ -74,14 +133,14 @@
       align-items: center;
       justify-items: center;
       min-width: 0;
-      padding: 44px 38px 24px;
+      padding: 56px 38px 24px;
     }
     .turntable {
       position: relative;
-      width: min(72vh,42vw);
+      width: min(68vh,40vw);
       max-width: calc(100% - 30px);
       aspect-ratio: 1;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .jacket {
       position: absolute;
@@ -113,11 +172,8 @@
       background:
         radial-gradient(circle at 50% 50%, transparent 0 15%, #0b0b0d 15.5% 16%, transparent 16.5%),
         conic-gradient(from 208deg at 50% 50%, #050506 0deg, #17171a 62deg, #08080a 118deg, #242429 168deg, #070709 222deg, #1b1b1f 292deg, #050506 360deg);
-      box-shadow: 10px 20px 36px rgba(0,0,0,.48), inset 0 0 3px #000, inset 18px 12px 34px rgba(255,255,255,.025);
+      box-shadow: 10px 20px 36px rgba(0,0,0,.48), inset 0 0 3px #000;
       z-index: 2;
-    }
-    .record::after {
-      content: none;
     }
     .record.playing { animation: spin 7s linear infinite; }
     @keyframes spin { to { transform: translateY(-50%) rotate(360deg); } }
@@ -146,7 +202,6 @@
       font-size: clamp(6px,.7vw,10px);
       font-weight: 900;
       line-height: 1.12;
-      text-align: center;
     }
     .label-artist {
       position: absolute;
@@ -156,18 +211,8 @@
       overflow: hidden;
       font-size: clamp(4px,.48vw,7px);
       opacity: .72;
-      text-align: center;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .label-barcode {
-      position: absolute;
-      right: 8%;
-      bottom: 20%;
-      width: 16%;
-      height: 7%;
-      background: repeating-linear-gradient(90deg,#30281e 0 1px,transparent 1px 3px);
-      opacity: .55;
     }
     .tonearm {
       position: absolute;
@@ -190,7 +235,6 @@
       height: auto;
       object-fit: contain;
       border: 0;
-      border-radius: 0;
       background: transparent;
       filter:
         drop-shadow(2px 0 0 #fff)
@@ -198,7 +242,6 @@
         drop-shadow(0 2px 0 #fff)
         drop-shadow(0 -2px 0 #fff)
         drop-shadow(0 10px 12px rgba(0,0,0,.28));
-      pointer-events: auto;
       cursor: pointer;
       animation: float 3.2s ease-in-out infinite;
     }
@@ -208,13 +251,11 @@
     .sticker.focused {
       z-index: 30;
       animation: stickerPop .45s cubic-bezier(.2,.9,.2,1), stickerSpark .7s ease-out 1;
-      filter:
-        drop-shadow(2px 0 0 #fff)
-        drop-shadow(-2px 0 0 #fff)
-        drop-shadow(0 2px 0 #fff)
-        drop-shadow(0 -2px 0 #fff)
-        drop-shadow(0 16px 16px rgba(0,0,0,.38));
       transform: scale(1.25);
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
     }
     @keyframes stickerPop {
       0% { transform: scale(.96) rotate(-3deg); }
@@ -225,10 +266,7 @@
       0% { box-shadow: 0 0 0 0 rgba(255,255,255,.7); }
       100% { box-shadow: 0 0 0 24px rgba(255,255,255,0); }
     }
-    @keyframes float {
-      0%,100% { transform: translateY(0) rotate(-3deg); }
-      50% { transform: translateY(-12px) rotate(3deg); }
-    }
+
     .controls-wrap {
       width: min(540px,calc(100% - 28px));
       text-align: center;
@@ -252,7 +290,6 @@
       gap: 8px;
       color: var(--muted);
       font-size: 9px;
-      font-variant-numeric: tabular-nums;
     }
     input[type="range"] {
       width: 100%;
@@ -274,8 +311,6 @@
       align-items: center;
       margin-top: 9px;
     }
-    .volume { display: flex; align-items: center; gap: 6px; }
-    .volume input { width: 66px; }
     .transport { display: flex; justify-content: center; align-items: center; gap: 19px; }
     .icon-button {
       width: 38px;
@@ -283,25 +318,13 @@
       display: grid;
       place-items: center;
       border: 0;
-      border-radius: 0;
+      border-radius: 50%;
       background: transparent;
-      color: #fff;
       transition: transform .16s ease, opacity .16s ease;
     }
     .icon-button:hover,
-    .icon-button:active {
-      opacity: .72;
-      transform: scale(1.08);
-    }
+    .icon-button:active { opacity: .72; transform: scale(1.08); }
     .icon-button svg { width: 24px; height: 24px; fill: currentColor; }
-    .play-button {
-      width: 38px;
-      height: 38px;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      backdrop-filter: none;
-    }
     .lyrics-side {
       position: relative;
       min-width: 0;
@@ -355,84 +378,13 @@
     }
     .lyric.current { opacity: 1; filter: none; transform: scale(1); }
     .lyric.past { opacity: .24; }
-    .settings-button,
-    .sticker-button {
-      position: fixed;
-      z-index: 40;
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255,255,255,.18);
-      border-radius: 50%;
-      background: rgba(0,0,0,.28);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 6px 16px rgba(0,0,0,.18);
-    }
-    .settings-button { left: 20px; bottom: 18px; }
-    .sticker-button { left: 72px; bottom: 18px; }
-    .install-button {
-      position: fixed;
-      right: 74px;
-      top: 12px;
-      z-index: 40;
-      height: 28px;
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 14px;
-      padding: 0 9px;
-      background: rgba(0,0,0,.22);
-      backdrop-filter: blur(12px);
-      color: #fff;
-      font-size: 9px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
-    .install-button:hover { background: rgba(255,255,255,.12); }
-    .install-modal {
-      position: fixed;
-      left: 50%;
-      bottom: 18px;
-      z-index: 80;
-      width: min(420px,calc(100% - 24px));
-      display: none;
-      transform: translateX(-50%);
-      border: 1px solid rgba(255,255,255,.14);
-      border-radius: 18px;
-      padding: 14px;
-      background: rgba(24,24,28,.96);
-      box-shadow: 0 18px 44px rgba(0,0,0,.48);
-      color: #fff;
-      backdrop-filter: blur(18px);
-    }
-    .install-modal.open { display: block; }
-    .install-modal h3 { margin: 0 0 7px; font-size: 14px; }
-    .install-modal p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
-    .install-modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 7px;
-      margin-top: 11px;
-    }
-    .install-modal-actions button {
-      min-height: 34px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 17px;
-      padding: 0 12px;
-      background: rgba(255,255,255,.08);
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-    }
-    .panel {
+    .playlist-panel {
       position: fixed;
       left: 16px;
       bottom: 62px;
-      z-index: 41;
+      z-index: 45;
       width: min(360px,calc(100% - 32px));
-      max-height: min(540px,calc(100vh - 140px));
+      max-height: min(520px,calc(100vh - 140px));
       display: none;
       grid-template-rows: 46px minmax(0,1fr);
       border: 1px solid rgba(255,255,255,.14);
@@ -441,8 +393,8 @@
       box-shadow: 0 18px 42px rgba(0,0,0,.42);
       overflow: hidden;
     }
-    .panel.open { display: grid; }
-    .panel-head {
+    .playlist-panel.open { display: grid; }
+    .playlist-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -451,32 +403,19 @@
       font-size: 12px;
       font-weight: 800;
     }
-    .panel-head button {
+    .playlist-head button {
       width: 30px;
       height: 30px;
       border: 0;
       border-radius: 50%;
       background: rgba(255,255,255,.08);
     }
-    .panel-body {
+    .playlist-list {
       overflow-y: auto;
-      padding: 10px;
-    }
-    .settings-panel input {
-      width: 100%;
-      height: 38px;
-      margin: 4px 0 10px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 8px;
-      padding: 0 10px;
-      background: rgba(255,255,255,.06);
-      color: #fff;
-    }
-    .settings-panel button {
-      min-height: 38px;
-      border: 1px solid rgba(255,255,255,.12);
-      border-radius: 9px;
-      background: rgba(255,255,255,.08);
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+      padding: 6px;
     }
     .playlist-item {
       width: 100%;
@@ -493,8 +432,30 @@
       text-align: left;
     }
     .playlist-item.current { background: rgba(255,255,255,.10); }
-    .file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-    .status { color: var(--muted); font-size: 10px; line-height: 1.5; }
+    .playlist-copy strong,
+    .playlist-copy small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .playlist-copy strong { font-size: 12px; }
+    .playlist-copy small { margin-top: 3px; color: var(--muted); font-size: 9px; }
+    .panel-close {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 40;
+    }
+    #youtubeHost {
+      position: fixed;
+      left: -1000px;
+      top: -1000px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
     @media (max-width:800px), (orientation:portrait) {
       html, body { overflow: auto; }
       .app {
@@ -503,22 +464,35 @@
         grid-template-rows: 58% 42%;
         overflow: hidden;
       }
+      .search { top: 12px; width: calc(100% - 112px); }
+      .window-actions { right: 12px; top: 12px; }
+      .install-button { right: 92px; top: 12px; }
       .player-side { padding: 28px 14px 10px; }
       .turntable { width: min(42vh,78vw); }
-      .jacket { top: 4%; height: 92%; }
       .controls-wrap { width: min(420px,calc(100% - 20px)); }
       .lyrics-inner { padding: 22vh 8%; }
       .lyric { font-size: clamp(20px,6vw,32px); }
-      .settings-button { left: 18px; bottom: 20px; }
-      .sticker-button { left: 74px; bottom: 20px; }
     }
   </style>
 </head>
 <body>
   <main class="app">
+    <form class="search" id="searchForm">
+      <input id="searchInput" type="search" placeholder="노래 제목 또는 가수 이름 검색" autocomplete="off">
+      <button type="submit" aria-label="검색">⌕</button>
+    </form>
     <div class="window-actions">
       <button type="button" id="minimize" aria-label="축소">—</button>
       <button type="button" id="closeWindow" aria-label="닫기">×</button>
+    </div>
+    <button class="install-button" id="installButton" type="button"><span>📱</span><span>앱 설치하기</span></button>
+    <div class="install-modal" id="installModal" role="dialog" aria-modal="true">
+      <h3>기기에 앱 설치하기</h3>
+      <p id="installMessage">브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.</p>
+      <div class="install-modal-actions">
+        <button type="button" id="copyAppUrl">주소 복사</button>
+        <button type="button" id="closeInstallModal">닫기</button>
+      </div>
     </div>
 
     <section class="player-side">
@@ -534,21 +508,16 @@
         <svg class="tonearm" id="tonearm" viewBox="0 0 180 320" aria-hidden="true">
           <defs>
             <linearGradient id="baseBlack" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#343438"/>
-              <stop offset=".28" stop-color="#1c1c1f"/>
-              <stop offset=".72" stop-color="#09090b"/>
-              <stop offset="1" stop-color="#242426"/>
+              <stop offset="0" stop-color="#343438"/><stop offset=".28" stop-color="#1c1c1f"/>
+              <stop offset=".72" stop-color="#09090b"/><stop offset="1" stop-color="#242426"/>
             </linearGradient>
             <linearGradient id="metalArm" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stop-color="#777a7e"/>
-              <stop offset=".18" stop-color="#eceef0"/>
-              <stop offset=".48" stop-color="#aeb1b4"/>
-              <stop offset=".72" stop-color="#f4f5f6"/>
+              <stop offset="0" stop-color="#777a7e"/><stop offset=".18" stop-color="#eceef0"/>
+              <stop offset=".48" stop-color="#aeb1b4"/><stop offset=".72" stop-color="#f4f5f6"/>
               <stop offset="1" stop-color="#686a6d"/>
             </linearGradient>
             <linearGradient id="headBlack" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#45454a"/>
-              <stop offset=".38" stop-color="#1b1b1e"/>
+              <stop offset="0" stop-color="#45454a"/><stop offset=".38" stop-color="#1b1b1e"/>
               <stop offset="1" stop-color="#09090a"/>
             </linearGradient>
           </defs>
@@ -557,14 +526,10 @@
           <circle cx="126" cy="37" r="15" fill="#0b0b0c" stroke="#77797d" stroke-width="3"/>
           <circle cx="126" cy="37" r="8" fill="#232326" stroke="#050506" stroke-width="2"/>
           <circle cx="126" cy="37" r="3" fill="#9a9da1"/>
-          <path d="M126 52 C135 92 126 145 108 188 C92 225 68 258 48 286"
-                fill="none" stroke="#525458" stroke-width="15" stroke-linecap="round"/>
-          <path d="M126 52 C135 92 126 145 108 188 C92 225 68 258 48 286"
-                fill="none" stroke="url(#metalArm)" stroke-width="9" stroke-linecap="round"/>
-          <path d="M48 286 L28 270 L12 282 L34 304 Z"
-                fill="url(#headBlack)" stroke="#57575b" stroke-width="2"/>
-          <rect x="24" y="274" width="31" height="24" rx="3"
-                transform="rotate(38 24 274)" fill="#18181b" stroke="#626268" stroke-width="2"/>
+          <path d="M126 52 C135 92 126 145 108 188 C92 225 68 258 48 286" fill="none" stroke="#525458" stroke-width="15" stroke-linecap="round"/>
+          <path d="M126 52 C135 92 126 145 108 188 C92 225 68 258 48 286" fill="none" stroke="url(#metalArm)" stroke-width="9" stroke-linecap="round"/>
+          <path d="M48 286 L28 270 L12 282 L34 304 Z" fill="url(#headBlack)" stroke="#57575b" stroke-width="2"/>
+          <rect x="24" y="274" width="31" height="24" rx="3" transform="rotate(38 24 274)" fill="#18181b" stroke="#626268" stroke-width="2"/>
           <path d="M19 288 L5 278" fill="none" stroke="#111113" stroke-width="5" stroke-linecap="round"/>
           <path d="M5 278 L2 274" fill="none" stroke="#d7d4cc" stroke-width="2" stroke-linecap="round"/>
         </svg>
@@ -574,24 +539,21 @@
       </div>
 
       <div class="controls-wrap">
-        <h1 class="track-title" id="trackTitle">Spotify에 로그인해 주세요</h1>
-        <p class="track-meta" id="trackMeta">Premium 계정 — Spotify 재생 목록</p>
+        <h1 class="track-title" id="trackTitle">추천곡을 골라주세요</h1>
+        <p class="track-meta" id="trackMeta">Ganadi Music — 추천 플레이리스트</p>
         <div class="progress-row">
           <span id="elapsed">0:00</span>
           <input id="progress" type="range" min="0" max="1000" value="0" aria-label="재생 위치">
           <span id="remaining">-0:00</span>
         </div>
-        <div class="control-row">
-          <div class="volume">
-            <span style="font-size:11px">◖</span>
-            <input id="volume" type="range" min="0" max="100" value="50" aria-label="볼륨">
-          </div>
+        <div class="control-row" style="grid-template-columns:60px 1fr 60px">
+          <button class="icon-button" id="playlistButton" aria-label="추천 목록">≡</button>
           <div class="transport">
             <button class="icon-button" id="previous" aria-label="이전 곡"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6V5zm3.5 7 8.5 7V5l-8.5 7z"/></svg></button>
-            <button class="icon-button play-button" id="play" aria-label="재생"><svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+            <button class="icon-button" id="play" aria-label="재생"><svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
             <button class="icon-button" id="next" aria-label="다음 곡"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2V5zM6 5v14l8.5-7L6 5z"/></svg></button>
           </div>
-          <button class="icon-button" id="lyricsToggle" aria-label="가사 모드" style="justify-self:end">≡</button>
+          <button class="icon-button" id="stickerButton" aria-label="스티커 변경" style="justify-self:end">🐾</button>
         </div>
       </div>
     </section>
@@ -600,565 +562,287 @@
       <div class="indicator"><i></i><i></i><i></i></div>
       <div class="lyrics" id="lyrics">
         <div class="lyrics-inner" id="lyricsInner">
-          <div class="lyric current" style="opacity:.7">스포티파이 로그인 후 가사가 표시됩니다.</div>
+          <div class="lyric current" style="opacity:.7">검색하거나 추천곡을 선택하면 가사가 표시됩니다.</div>
         </div>
       </div>
     </section>
 
-    <button class="settings-button" id="settingsButton" aria-label="설정">⚙</button>
-    <button class="sticker-button" id="stickerButton" aria-label="스티커 변경">🐾</button>
-    <button class="install-button" id="installButton" type="button"><span>📱</span><span>앱 설치하기</span></button>
-    <input class="file-input" id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp">
-
-    <div class="panel settings-panel" id="settingsPanel">
-      <div class="panel-head"><span>Spotify 설정</span><button type="button" data-close="settingsPanel">×</button></div>
-      <div class="panel-body">
-        <label>Spotify Client ID</label>
-        <input id="clientId" type="text" placeholder="Client ID">
-        <label>Redirect URI</label>
-        <input id="redirectUri" type="text" readonly>
-        <button type="button" id="copyRedirect" style="width:100%;margin-bottom:7px">Redirect URI 복사</button>
-        <button type="button" id="login" style="width:100%">Spotify 로그인</button>
-        <button type="button" id="logout" style="width:100%;margin-top:7px">로그아웃</button>
-        <p class="status" id="authStatus">로그인 전</p>
-        <div id="setupNote" class="status">
-          Spotify Developer Dashboard에서 앱을 만든 뒤 Redirect URI로 이 페이지 주소를 등록하세요.
-        </div>
+    <button class="panel-close" id="panelClose" aria-label="패널 닫기" hidden>×</button>
+    <div class="playlist-panel" id="playlistPanel">
+      <div class="playlist-head">
+        <span>추천 & 내 플레이리스트</span>
+        <button type="button" id="closePlaylist">×</button>
       </div>
-    </div>
-
-    <div class="panel" id="playlistPanel">
-      <div class="panel-head"><span>내 재생목록</span><button type="button" data-close="playlistPanel">×</button></div>
-      <div class="panel-body" id="playlistList">
-        <p class="status">로그인 후 재생목록이 표시됩니다.</p>
-      </div>
-    </div>
-
-    <div class="install-modal" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-      <h3 id="installTitle">📱 기기에 앱 설치하기</h3>
-      <p id="installMessage">브라우저 메뉴에서 앱 설치 또는 홈 화면에 추가를 선택해 주세요.</p>
-      <div class="install-modal-actions">
-        <button type="button" id="copyAppUrl">주소 복사</button>
-        <button type="button" id="closeInstallModal">닫기</button>
-      </div>
+      <div class="playlist-list" id="playlistList"></div>
     </div>
   </main>
 
-  <script src="https://sdk.scdn.co/spotify-player.js"></script>
+  <div id="youtubeHost"></div>
+  <input class="file-input" id="stickerFile" type="file" accept="image/png,image/jpeg,image/webp">
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     const $ = (selector) => document.querySelector(selector);
     const $$ = (selector) => [...document.querySelectorAll(selector)];
-    const STORAGE = {
-      clientId: "ganadi_spotify_client_id",
-      accessToken: "ganadi_spotify_access_token",
-      refreshToken: "ganadi_spotify_refresh_token",
-      expiry: "ganadi_spotify_expiry",
-      codeVerifier: "ganadi_spotify_verifier"
-    };
-    let accessToken = localStorage.getItem(STORAGE.accessToken) || "";
-    let refreshToken = localStorage.getItem(STORAGE.refreshToken) || "";
-    let expiresAt = Number(localStorage.getItem(STORAGE.expiry) || 0);
-    let player = null;
-    let deviceId = null;
-    let deviceReady = false;
-    let currentTrack = null;
+
+    const recommendations = [
+      {title:"Guilty", artist:"다이나믹 듀오", query:"Guilty 다이나믹 듀오"},
+      {title:"Pain", artist:"PinkPantheress", query:"Pain PinkPantheress"},
+      {title:"After The Storm", artist:"Kali Uchis", query:"After The Storm Kali Uchis Tyler The Creator"},
+      {title:"Get You", artist:"Daniel Caesar", query:"Get You Daniel Caesar Kali Uchis"},
+      {title:"LETTER", artist:"유다빈밴드", query:"LETTER 유다빈밴드"},
+      {title:"기억을 걷는 시간", artist:"넬", query:"기억을 걷는 시간 넬"},
+      {title:"한사오분", artist:"검정치마", query:"한사오분 검정치마"},
+      {title:"double take", artist:"dhruv", query:"double take dhruv"}
+    ];
+    let userTracks = JSON.parse(localStorage.getItem("ganadi-user-tracks") || "[]");
+    let playlist = [...recommendations];
+    let currentIndex = 0;
+    let youtube = null;
+    let youtubeReady = false;
     let lyricRows = [];
-    let lyricsManualScroll = false;
-    let lyricsResumeTimer = null;
-    let pollTimer = null;
-    let activeContextUri = null;
+    let manualScroll = false;
+    let manualTimer = null;
 
-    $("#redirectUri").value = `${location.origin}${location.pathname}`;
-    $("#clientId").value = localStorage.getItem(STORAGE.clientId) || "";
+    window.onYouTubeIframeAPIReady = function () {
+      youtubeReady = true;
+    };
 
-    function randomString(length = 64) {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
-      const bytes = crypto.getRandomValues(new Uint8Array(length));
-      return [...bytes].map(byte => chars[byte % chars.length]).join("");
-    }
-    async function sha256(text) {
-      const buffer = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-      return [...new Uint8Array(buffer)].map(byte => byte.toString(16).padStart(2,"0")).join("");
-    }
-    function base64Url(buffer) {
-      return btoa(String.fromCharCode(...new Uint8Array(buffer)))
-        .replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
-    }
-    async function codeChallenge(verifier) {
-      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
-      return base64Url(digest);
-    }
-    function formatTime(ms) {
-      const seconds = Math.max(0, Math.floor((ms || 0) / 1000));
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds)) return "0:00";
+      seconds=Math.max(0,Math.floor(seconds));
       return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
     }
-    function esc(text) {
-      return String(text).replace(/[&<>]/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[char]));
+
+    function renderPlaylist() {
+      const list = $("#playlistList");
+      const items = [
+        ...recommendations.map(item=>({...item, recommended:true})),
+        ...userTracks
+      ];
+      list.innerHTML = items.map((item,index)=>{
+        return `<button class="playlist-item ${index===currentIndex?"current":""}" type="button" data-index="${index}">
+          <span style="width:34px;text-align:center;color:var(--muted);font-size:9px">${String(index+1).padStart(2,"0")}</span>
+          <span class="playlist-copy"><strong>${item.title}</strong><small>${item.artist}</small></span>
+          <span style="font-size:9px">${index===currentIndex?"재생":"▶"}</span>
+        </button>`;
+      }).join("");
+      $$(".playlist-item").forEach(button=>{
+        button.addEventListener("click",()=>{
+          const index=Number(button.dataset.index);
+          const all=[...recommendations,...userTracks];
+          playTrack(index,all[index]);
+          $("#playlistPanel").classList.remove("open");
+        });
+      });
     }
-    async function api(path, options = {}) {
-      await ensureValidToken();
-      const response = await fetch(`https://api.spotify.com/v1${path}`, {
-        ...options,
-        headers: {
-          "Authorization": `Bearer ${accessToken}`,
-          "Content-Type": "application/json",
-          ...(options.headers || {})
+
+    function createYouTube(query, autoplay=true) {
+      if(!youtubeReady){
+        setTimeout(()=>createYouTube(query,autoplay),300);
+        return;
+      }
+      if(youtube){
+        youtube.loadPlaylist({
+          listType:"search",
+          list:query,
+          index:0,
+          suggestedQuality:"default"
+        });
+        if(autoplay) setTimeout(()=>youtube.playVideo(),500);
+        return;
+      }
+      youtube=new YT.Player("youtubeHost",{
+        height:"1",
+        width:"1",
+        playerVars:{
+          autoplay:autoplay?1:0,
+          playsinline:1,
+          controls:0,
+          origin:location.origin,
+          listType:"search",
+          list:query
+        },
+        events:{
+          onReady:event=>{
+            if(autoplay) event.target.playVideo();
+          },
+          onStateChange:event=>{
+            const playing=event.data===YT.PlayerState.PLAYING;
+            $("#record").classList.toggle("playing",playing);
+            $("#tonearm").classList.toggle("on",playing);
+            $("#playIcon").innerHTML=playing
+              ? '<path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/>'
+              : '<path d="M8 5v14l11-7z"/>';
+          }
         }
       });
-      if (response.status === 204) return null;
-      if (!response.ok) throw new Error(`Spotify API ${response.status}`);
-      return response.json();
-    }
-    async function ensureValidToken() {
-      if (!accessToken) throw new Error("로그인이 필요합니다.");
-      if (Date.now() < expiresAt - 60000) return;
-      if (!refreshToken) throw new Error("토큰이 만료됐습니다.");
-      const clientId = localStorage.getItem(STORAGE.clientId);
-      const body = new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: refreshToken,
-        client_id: clientId
-      });
-      const response = await fetch("https://accounts.spotify.com/api/token", {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body
-      });
-      if (!response.ok) throw new Error("토큰 갱신 실패");
-      const data = await response.json();
-      accessToken = data.access_token;
-      refreshToken = data.refresh_token || refreshToken;
-      expiresAt = Date.now() + data.expires_in * 1000;
-      localStorage.setItem(STORAGE.accessToken, accessToken);
-      localStorage.setItem(STORAGE.refreshToken, refreshToken);
-      localStorage.setItem(STORAGE.expiry, String(expiresAt));
     }
 
-    $("#login").addEventListener("click", async () => {
-      const clientId = $("#clientId").value.trim();
-      if (!clientId) {
-        $("#authStatus").textContent = "Client ID를 입력해 주세요.";
-        return;
-      }
-      localStorage.setItem(STORAGE.clientId, clientId);
-      const verifier = randomString(64);
-      localStorage.setItem(STORAGE.codeVerifier, verifier);
-      const challenge = await codeChallenge(verifier);
-      const params = new URLSearchParams({
-        response_type: "code",
-        client_id: clientId,
-        redirect_uri: $("#redirectUri").value,
-        code_challenge_method: "S256",
-        code_challenge: challenge,
-        scope: [
-          "streaming",
-          "user-read-email",
-          "user-read-private",
-          "playlist-read-private",
-          "playlist-read-collaborative",
-          "user-read-playback-state",
-          "user-modify-playback-state",
-          "user-read-currently-playing"
-        ].join(" ")
-      });
-      location.href = `https://accounts.spotify.com/authorize?${params}`;
-    });
-
-    async function handleCallback() {
-      const params = new URLSearchParams(location.search);
-      const code = params.get("code");
-      if (!code) return;
-      const clientId = localStorage.getItem(STORAGE.clientId);
-      const verifier = localStorage.getItem(STORAGE.codeVerifier);
-      const body = new URLSearchParams({
-        grant_type: "authorization_code",
-        code,
-        redirect_uri: `${location.origin}${location.pathname}`,
-        client_id: clientId,
-        code_verifier: verifier
-      });
-      const response = await fetch("https://accounts.spotify.com/api/token", {
-        method: "POST",
-        headers: { "Content-Type":"application/x-www-form-urlencoded" },
-        body
-      });
-      if (!response.ok) {
-        $("#authStatus").textContent = "로그인 처리에 실패했습니다.";
-        return;
-      }
-      const data = await response.json();
-      accessToken = data.access_token;
-      refreshToken = data.refresh_token;
-      expiresAt = Date.now() + data.expires_in * 1000;
-      localStorage.setItem(STORAGE.accessToken, accessToken);
-      localStorage.setItem(STORAGE.refreshToken, refreshToken || "");
-      localStorage.setItem(STORAGE.expiry, String(expiresAt));
-      history.replaceState({}, "", location.pathname);
-      await initSpotify();
+    function playTrack(index,item) {
+      currentIndex=index;
+      const all=[...recommendations,...userTracks];
+      playlist=all;
+      $("#trackTitle").textContent=item.title;
+      $("#trackMeta").textContent=`${item.artist} — 추천 플레이리스트`;
+      $("#labelTrack").textContent=item.title;
+      $("#labelArtist").textContent=item.artist;
+      createYouTube(item.query||`${item.title} ${item.artist}`,true);
+      fetchLyrics(item.title,item.artist);
+      renderPlaylist();
     }
 
-    $("#logout").addEventListener("click", () => {
-      Object.values(STORAGE).forEach(key => localStorage.removeItem(key));
-      accessToken = "";
-      refreshToken = "";
-      expiresAt = 0;
-      location.reload();
-    });
-
-    window.onSpotifyWebPlaybackSDKReady = () => {};
-
-    async function initSpotify() {
-      if (!accessToken) {
-        $("#authStatus").textContent = "로그인이 필요합니다.";
-        return;
-      }
-      $("#authStatus").textContent = "로그인 완료";
-      await ensureValidToken();
-      await loadPlaylists();
-      initPlayer();
-    }
-
-    function initPlayer() {
-      if (!window.Spotify) {
-        setTimeout(initPlayer, 300);
-        return;
-      }
-      player = new Spotify.Player({
-        name: "Ganadi Music",
-        getOAuthToken: callback => ensureValidToken().then(() => callback(accessToken)),
-        volume: 0.5
-      });
-      player.addListener("ready", async ({ device_id }) => {
-        deviceId = device_id;
-        deviceReady = true;
-        $("#authStatus").textContent = "Spotify 재생 기기 준비 완료";
-        await api(`/me/player`, { method:"PUT", body: JSON.stringify({ device_ids:[deviceId], play:false }) });
-        startPolling();
-      });
-      player.addListener("not_ready", () => {
-        deviceReady = false;
-        $("#authStatus").textContent = "Spotify 재생 기기 연결 끊김";
-      });
-      player.addListener("player_state_changed", state => {
-        if (!state) return;
-        updateFromPlayerState(state);
-      });
-      player.addListener("initialization_error", ({ message }) => $("#authStatus").textContent = message);
-      player.addListener("authentication_error", ({ message }) => $("#authStatus").textContent = message);
-      player.addListener("account_error", ({ message }) => $("#authStatus").textContent = "Spotify Premium이 필요합니다.");
-      player.connect();
-    }
-
-    async function loadPlaylists() {
-      const list = $("#playlistList");
-      list.innerHTML = '<p class="status">재생목록 불러오는 중...</p>';
-      try {
-        const data = await api("/me/playlists?limit=50");
-        list.innerHTML = data.items.map(item =>
-          `<button class="playlist-item" type="button" data-uri="${esc(item.uri)}" data-name="${esc(item.name)}">
-            <span style="width:34px;height:34px;border-radius:6px;background:${esc(item.images?.[0]?.url ? `url('${item.images[0].url}') center/cover` : "rgba(255,255,255,.08)")};"></span>
-            <span style="min-width:0"><strong style="display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(item.name)}</strong><small style="color:var(--muted);font-size:9px">${item.tracks.total}곡</small></span>
-            <span style="font-size:9px">▶</span>
-          </button>`
-        ).join("");
-        $$("#playlistList .playlist-item").forEach(button => {
-          button.addEventListener("click", () => playContext(button.dataset.uri));
-        });
-      } catch (error) {
-        list.innerHTML = `<p class="status">${esc(error.message)}</p>`;
-      }
-    }
-
-    async function playContext(contextUri, offsetUri = null) {
-      if (!deviceReady) {
-        $("#authStatus").textContent = "재생 기기를 준비 중입니다.";
-        return;
-      }
-      const body = { context_uri: contextUri };
-      if (offsetUri) body.offset = { uri: offsetUri };
-      await api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
-        method:"PUT",
-        body: JSON.stringify(body)
-      });
-      activeContextUri = contextUri;
-    }
-
-    async function playTrack(trackUri) {
-      if (!deviceReady) return;
-      await api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, {
-        method:"PUT",
-        body: JSON.stringify({ uris:[trackUri] })
-      });
-    }
-
-    function updateFromPlayerState(state) {
-      const track = state.track_window.current_track;
-      currentTrack = track;
-      const title = track.name;
-      const artist = track.artists.map(a => a.name).join(", ");
-      const album = track.album.name;
-      const image = track.album.images?.[0]?.url || "./ganadi-inner.png";
-      $("#trackTitle").textContent = title;
-      $("#trackMeta").textContent = `${artist} — ${album}`;
-      $("#labelTitle").textContent = title;
-      if ($("#labelTrack")) $("#labelTrack").textContent = title;
-      if ($("#labelArtist")) $("#labelArtist").textContent = artist;
-      $("#jacketImage").src = image;
-      $("#jacketImage").crossOrigin = "anonymous";
-      $("#jacketImage").onload = () => extractColors($("#jacketImage"));
-      $("#playIcon").innerHTML = state.paused
-        ? '<path d="M8 5v14l11-7z"/>'
-        : '<path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/>';
-      $("#record").classList.toggle("playing", !state.paused);
-      $("#tonearm").classList.toggle("on", !state.paused);
-      updateProgress(state.position, state.duration);
-      fetchLyrics(title, artist);
-    }
-
-    function updateProgress(position, duration) {
-      $("#elapsed").textContent = formatTime(position);
-      $("#remaining").textContent = `-${formatTime(duration-position)}`;
-      $("#progress").value = duration ? String(Math.round(position/duration*1000)) : "0";
-      updateLyrics(position);
-    }
-
-    $("#progress").addEventListener("input", async () => {
-      if (!currentTrack || !deviceReady) return;
-      const duration = currentTrack.duration_ms;
-      await player.seek(Number($("#progress").value)/1000*duration);
-    });
-    $("#volume").addEventListener("input", () => {
-      if (deviceReady) player.setVolume(Number($("#volume").value)/100);
-    });
-    $("#play").addEventListener("click", () => deviceReady && player.togglePlay());
-    $("#previous").addEventListener("click", () => deviceReady && player.previousTrack());
-    $("#next").addEventListener("click", () => deviceReady && player.nextTrack());
-
-    function startPolling() {
-      clearInterval(pollTimer);
-      pollTimer = setInterval(async () => {
-        if (!deviceReady || !currentTrack) return;
-        try {
-          const state = await player.getCurrentState();
-          if (state) updateProgress(state.position, state.duration);
-        } catch (_) {}
-      }, 500);
-    }
-
-    async function fetchLyrics(title, artist) {
-      const params = new URLSearchParams({ track_name:title, artist_name:artist });
-      const cachedTitle = `${title}|${artist}`;
-      $("#lyricsInner").innerHTML = '<div class="lyric current" style="filter:none;opacity:.7">가사를 찾는 중...</div>';
-      try {
-        let response = await fetch(`https://lrclib.net/api/get?${params}`);
-        if (!response.ok) response = await fetch(`https://lrclib.net/api/search?${params}`);
-        if (!response.ok) throw new Error("가사 없음");
-        const data = await response.json();
-        const item = Array.isArray(data) ? data[0] : data;
-        const text = item?.syncedLyrics || item?.plainLyrics;
-        if (!text) throw new Error("가사 없음");
+    async function fetchLyrics(title,artist) {
+      $("#lyricsInner").innerHTML='<div class="lyric current" style="filter:none;opacity:.7">가사를 찾는 중이에요...</div>';
+      const params=new URLSearchParams({track_name:title,artist_name:artist});
+      try{
+        let response=await fetch(`https://lrclib.net/api/get?${params}`);
+        if(!response.ok) response=await fetch(`https://lrclib.net/api/search?${params}`);
+        if(!response.ok) throw new Error();
+        const data=await response.json();
+        const item=Array.isArray(data)?data[0]:data;
+        const text=item?.syncedLyrics||item?.plainLyrics;
+        if(!text) throw new Error();
         parseLyrics(text);
-      } catch (_) {
-        $("#lyricsInner").innerHTML = '<div class="lyric current" style="filter:none;opacity:.7">이 곡의 가사를 찾지 못했습니다.</div>';
+      }catch(_){
+        $("#lyricsInner").innerHTML='<div class="lyric current" style="filter:none;opacity:.7">이 곡의 가사를 찾지 못했어요.</div>';
       }
     }
 
     function parseLyrics(text) {
-      const rows = [];
-      text.replace(/\r/g,"").split("\n").forEach(line => {
-        const matches = [...line.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
-        const lyric = line.replace(/\[(?:\d{1,2}):(?:\d{2})(?:[.:](?:\d{1,3}))?\]/g,"").trim();
-        if (!lyric) return;
-        if (!matches.length) rows.push([NaN, lyric]);
-        matches.forEach(match => rows.push([
-          Number(match[1])*60*1000 + Number(match[2])*1000 + (match[3] ? Number(`0.${match[3]}`)*1000 : 0),
-          lyric
-        ]));
-      });
-      const synced = rows.filter(row => !Number.isNaN(row[0])).sort((a,b)=>a[0]-b[0]);
-      const plain = rows.filter(row => Number.isNaN(row[0])).map((row,i)=>[i*4000,row[1]]);
-      lyricRows = synced.length ? synced : plain;
-      $("#lyricsInner").innerHTML = lyricRows.map((row,index) =>
-        `<div class="lyric" data-time="${row[0]}" data-index="${index}">${esc(row[1])}</div>`
-      ).join("");
-      $$("#lyricsInner .lyric").forEach(line => {
-        line.addEventListener("click", () => {
-          if (deviceReady) player.seek(Number(line.dataset.time));
+      const rows=[];
+      text.replace(/\r/g,"").split("\n").forEach(line=>{
+        const matches=[...line.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+        const lyric=line.replace(/\[(?:\d{1,2}):(?:\d{2})(?:[.:](?:\d{1,3}))?\]/g,"").trim();
+        if(!lyric)return;
+        if(!matches.length)rows.push([NaN,lyric]);
+        matches.forEach(match=>{
+          rows.push([Number(match[1])*60000+Number(match[2])*1000+(match[3]?Number(`0.${match[3]}`)*1000:0),lyric]);
         });
       });
-      updateLyrics(0);
+      const synced=rows.filter(row=>!Number.isNaN(row[0])).sort((a,b)=>a[0]-b[0]);
+      const plain=rows.filter(row=>Number.isNaN(row[0])).map((row,i)=>[i*4000,row[1]]);
+      lyricRows=synced.length?synced:plain;
+      $("#lyricsInner").innerHTML=lyricRows.map((row,index)=>
+        `<div class="lyric" data-time="${row[0]}" data-index="${index}">${row[1].replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</div>`
+      ).join("");
+      $$(".lyric").forEach(line=>{
+        line.addEventListener("click",()=>{
+          if(youtube?.seekTo)youtube.seekTo(Number(line.dataset.time)/1000,true);
+        });
+      });
     }
 
-    function updateLyrics(position) {
-      if (!lyricRows.length) return;
-      let current = -1;
-      lyricRows.forEach((row,index) => {
-        if (position >= row[0]) current = index;
+    function updateLyrics() {
+      if(!lyricRows.length||!youtube?.getCurrentTime)return;
+      const position=youtube.getCurrentTime()*1000;
+      $("#elapsed").textContent=formatTime(position/1000);
+      const duration=youtube.getDuration?.()*1000||0;
+      $("#remaining").textContent=`-${formatTime((duration-position)/1000)}`;
+      $("#progress").value=duration?String(Math.round(position/duration*1000)):"0";
+      let current=-1;
+      lyricRows.forEach((row,index)=>{if(position>=row[0])current=index});
+      $$(".lyric").forEach((line,index)=>{
+        line.classList.toggle("current",index===current);
+        line.classList.toggle("past",index<current);
       });
-      $$("#lyricsInner .lyric").forEach((line,index) => {
-        line.classList.toggle("current", index===current);
-        line.classList.toggle("past", index<current);
-      });
-      if (current>=0 && !lyricsManualScroll) {
-        const active = $(`#lyricsInner .lyric[data-index="${current}"]`);
-        active?.scrollIntoView({ block:"center", behavior:"smooth" });
+      if(current>=0&&!manualScroll){
+        const active=$(`.lyric[data-index="${current}"]`);
+        active?.scrollIntoView({block:"center",behavior:"smooth"});
       }
     }
 
-    $("#lyrics").addEventListener("touchstart", () => {
-      lyricsManualScroll=true;
-      clearTimeout(lyricsResumeTimer);
-      lyricsResumeTimer=setTimeout(()=>{ lyricsManualScroll=false; },3000);
-    }, {passive:true});
-    $("#lyrics").addEventListener("touchmove", () => {
-      lyricsManualScroll=true;
-      clearTimeout(lyricsResumeTimer);
-      lyricsResumeTimer=setTimeout(()=>{ lyricsManualScroll=false; },3000);
-    }, {passive:true});
-    $("#lyrics").addEventListener("wheel", () => {
-      lyricsManualScroll=true;
-      clearTimeout(lyricsResumeTimer);
-      lyricsResumeTimer=setTimeout(()=>{ lyricsManualScroll=false; },3000);
-    }, {passive:true});
-
-    function extractColors(img) {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width=64; canvas.height=64;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img,0,0,64,64);
-        const data=ctx.getImageData(0,0,64,64).data;
-        const buckets={};
-        for(let i=0;i<data.length;i+=16){
-          const r=Math.round(data[i]/32)*32;
-          const g=Math.round(data[i+1]/32)*32;
-          const b=Math.round(data[i+2]/32)*32;
-          const key=`${r},${g},${b}`;
-          buckets[key]=(buckets[key]||0)+1;
-        }
-        const colors=Object.entries(buckets).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([key])=>`rgb(${key})`);
-        if(colors[0]) document.documentElement.style.setProperty("--a",colors[0]);
-        if(colors[1]) document.documentElement.style.setProperty("--b",colors[1]);
-        if(colors[2]) document.documentElement.style.setProperty("--c",colors[2]);
-      } catch (_) {}
-    }
-
-    $("#settingsButton").addEventListener("click", () => $("#settingsPanel").classList.toggle("open"));
-    $("#stickerButton").addEventListener("click", () => $("#stickerFile").click());
-    $("#stickerFile").addEventListener("change", () => {
+    $("#searchForm").addEventListener("submit",event=>{
+      event.preventDefault();
+      const query=$("#searchInput").value.trim();
+      if(!query)return;
+      const item={title:query,artist:"YouTube 검색",query};
+      userTracks.unshift(item);
+      localStorage.setItem("ganadi-user-tracks",JSON.stringify(userTracks));
+      const all=[...recommendations,...userTracks];
+      const index=all.findIndex(track=>track.title===query&&track.artist==="YouTube 검색");
+      playTrack(index>=0?index:recommendations.length,item);
+    });
+    $("#progress").addEventListener("input",()=>{
+      if(youtube?.seekTo){
+        const duration=youtube.getDuration?.()||0;
+        youtube.seekTo(duration*(Number($("#progress").value)/1000),true);
+      }
+    });
+    $("#play").addEventListener("click",()=>{
+      if(!youtube)return;
+      const state=youtube.getPlayerState();
+      if(state===YT.PlayerState.PLAYING)youtube.pauseVideo();
+      else youtube.playVideo();
+    });
+    $("#previous").addEventListener("click",()=>{
+      const all=[...recommendations,...userTracks];
+      const next=(currentIndex-1+all.length)%all.length;
+      playTrack(next,all[next]);
+    });
+    $("#next").addEventListener("click",()=>{
+      const all=[...recommendations,...userTracks];
+      const next=(currentIndex+1)%all.length;
+      playTrack(next,all[next]);
+    });
+    $("#playlistButton").addEventListener("click",()=>{
+      $("#playlistPanel").classList.toggle("open");
+    });
+    $("#closePlaylist").addEventListener("click",()=>{
+      $("#playlistPanel").classList.remove("open");
+    });
+    $("#stickerButton").addEventListener("click",()=>{
+      $("#stickerFile").click();
+    });
+    $("#stickerFile").addEventListener("change",()=>{
       const file=$("#stickerFile").files[0];
       if(!file)return;
       const url=URL.createObjectURL(file);
       $$(".sticker").forEach(img=>img.src=url);
+      localStorage.setItem("ganadi-sticker-url","uploaded");
     });
     $$(".sticker").forEach(sticker=>{
-      sticker.src="./ganadi-inner.png";
-      sticker.addEventListener("click",(event)=>{
-        event.stopPropagation();
+      sticker.addEventListener("click",()=>{
         $$(".sticker").forEach(other=>{
-          if(other!==sticker) other.classList.remove("focused");
+          if(other!==sticker)other.classList.remove("focused");
         });
         sticker.classList.toggle("focused");
       });
     });
-    document.addEventListener("click",(event)=>{
-      if(!event.target.closest(".sticker")){
-        $$(".sticker").forEach(sticker=>sticker.classList.remove("focused"));
-      }
-    });
-    $$("[data-close]").forEach(button=>{
-      button.addEventListener("click",()=>$("#"+button.dataset.close).classList.remove("open"));
-    });
-    $("#minimize").addEventListener("click",()=>document.documentElement.requestFullscreen?.().catch(()=>{}));
-    $("#closeWindow").addEventListener("click",()=>document.exitFullscreen?.());
-
-    $("#copyRedirect").addEventListener("click",async()=>{
-      try{
-        await navigator.clipboard.writeText($("#redirectUri").value);
-        $("#authStatus").textContent="Redirect URI를 복사했어요.";
-      }catch(_){
-        $("#redirectUri").select();
-        $("#authStatus").textContent="주소를 선택하고 복사해 주세요.";
-      }
-    });
+    $("#lyrics").addEventListener("touchstart",()=>manualScroll=true,{passive:true});
+    $("#lyrics").addEventListener("touchmove",()=>manualScroll=true,{passive:true});
+    $("#lyrics").addEventListener("wheel",()=>manualScroll=true,{passive:true});
+    clearInterval(window._lyricTimer);
+    window._lyricTimer=setInterval(updateLyrics,500);
 
     let deferredInstallPrompt=null;
-    window.addEventListener("beforeinstallprompt",(event)=>{
+    window.addEventListener("beforeinstallprompt",event=>{
       event.preventDefault();
       deferredInstallPrompt=event;
     });
-
-    const isStandaloneMode =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.matchMedia("(display-mode: fullscreen)").matches ||
-      window.navigator.standalone === true;
-    if(isStandaloneMode){
-      $("#installButton").hidden=true;
-    }
-
-    function isIOSDevice(){
-      return /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-        (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
-    }
-
     $("#installButton").addEventListener("click",async()=>{
-      const modal=$("#installModal");
       if(deferredInstallPrompt){
         deferredInstallPrompt.prompt();
         await deferredInstallPrompt.userChoice;
         deferredInstallPrompt=null;
-        return;
-      }
-      if(isIOSDevice()){
-        $("#installMessage").innerHTML=
-          "Safari 하단의 <b>공유 버튼(□↑)</b>을 누르고,<br><b>홈 화면에 추가 → 추가</b>를 선택해 주세요.";
-        modal.classList.add("open");
-        return;
-      }
-      $("#installMessage").innerHTML=
-        "Chrome 또는 Edge 상단 주소창의 <b>앱 설치 아이콘</b> 또는 브라우저 메뉴의 <b>앱 설치</b>를 선택해 주세요.";
-      modal.classList.add("open");
-    });
-
-    $("#closeInstallModal").addEventListener("click",()=>{
-      $("#installModal").classList.remove("open");
-    });
-
-    $("#copyAppUrl").addEventListener("click",async()=>{
-      try{
-        await navigator.clipboard.writeText(location.href);
-        $("#installMessage").textContent="앱 주소를 복사했어요.";
-      }catch(_){
-        $("#installMessage").textContent=location.href;
+      }else if(/iPhone|iPad|iPod/i.test(navigator.userAgent)){
+        alert("Safari 하단 공유 버튼 → 홈 화면에 추가를 선택해 주세요.");
+      }else{
+        alert("Chrome 또는 Edge 브라우저 메뉴에서 앱 설치를 선택해 주세요.");
       }
     });
-
-    window.addEventListener("appinstalled",()=>{
-      $("#installModal").classList.remove("open");
-      $("#authStatus").textContent="앱 설치 완료";
+    if(window.matchMedia("(display-mode: standalone)").matches||
+       window.navigator.standalone===true){
       $("#installButton").hidden=true;
-    });
-
-    let hasReloadedForUpdate=false;
-    navigator.serviceWorker?.addEventListener("controllerchange",()=>{
-      if(hasReloadedForUpdate)return;
-      hasReloadedForUpdate=true;
-      location.reload();
-    });
-
+    }
+    window.addEventListener("appinstalled",()=>$("#installButton").hidden=true);
     if("serviceWorker" in navigator){
       window.addEventListener("load",()=>{
         navigator.serviceWorker.register("./ganadi-player-sw.js").catch(()=>{});
       });
     }
 
-    handleCallback().then(async()=>{
-      if(accessToken) await initSpotify();
-    });
-
-    $("#tonearm").classList.remove("on");
-    $("#record").classList.remove("playing");
-    $("#playIcon").innerHTML = '<path d="M8 5v14l11-7z"/>';
+    renderPlaylist();
+    playTrack(0,recommendations[0]);
   </script>
 </body>
 </html>
