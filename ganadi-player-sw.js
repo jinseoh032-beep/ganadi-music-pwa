@@ -1,4 +1,4 @@
-const CACHE_NAME = "ganadi-music-v14";
+const CACHE_NAME = "ganadi-music-v15";
 
 const APP_ASSETS = [
   "./ganadi-player.html",
