@@ -603,8 +603,6 @@
     let lyricRows = [];
     let manualScroll = false;
     let manualTimer = null;
-    let previewAudio = null;
-    let previewUrl = "";
 
     window.onYouTubeIframeAPIReady = function () {
       youtubeReady = true;
@@ -676,9 +674,6 @@
             $("#playIcon").innerHTML=playing
               ? '<path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/>'
               : '<path d="M8 5v14l11-7z"/>';
-            if(!playing && previewUrl) {
-              previewAudio?.pause();
-            }
           }
         }
       });
@@ -698,7 +693,6 @@
       } else {
         searchItunes(`${item.title} ${item.artist}`).then(found=>{
           if(found){
-            previewUrl=found.previewUrl||previewUrl;
             if(found.cover)$("#jacketImage").src=found.cover;
           }
         });
@@ -744,14 +738,12 @@
         }
         if(!data?.results?.length)return null;
         const result=data.results[0];
-        previewUrl=result.previewUrl||"";
         const cover=(result.artworkUrl100||"").replace(/100x100/,"600x600");
         const item={
           title:result.trackName||query,
           artist:result.artistName||"iTunes",
           query:`${result.artistName||""} ${result.trackName||query}`,
-          cover,
-          previewUrl
+          cover
         };
         $("#jacketImage").src=cover||"./ganadi-inner.png";
         $("#jacketImage").onload=()=>extractColors($("#jacketImage"));
@@ -854,31 +846,22 @@
       }
     });
     $("#play").addEventListener("click",()=>{
-      if(previewUrl){
-        if(!previewAudio){
-          previewAudio=new Audio(previewUrl);
-          previewAudio.volume=0.75;
-        }else if(previewAudio.src!==previewUrl){
-          previewAudio.src=previewUrl;
-        }
-        if(previewAudio.paused){
-          previewAudio.play().then(()=>{
-            $("#record").classList.add("playing");
-            $("#tonearm").classList.add("on");
-            $("#playIcon").innerHTML='<path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/>';
-          }).catch(()=>{});
-        }else{
-          previewAudio.pause();
-          $("#record").classList.remove("playing");
-          $("#tonearm").classList.remove("on");
-          $("#playIcon").innerHTML='<path d="M8 5v14l11-7z"/>';
-        }
-        return;
-      }
       if(youtube){
         const state=youtube.getPlayerState();
         if(state===YT.PlayerState.PLAYING)youtube.pauseVideo();
-        else youtube.playVideo();
+        else {
+          try{
+            youtube.playVideo();
+            setTimeout(()=>{
+              const playing=youtube.getPlayerState()===YT.PlayerState.PLAYING;
+              $("#record").classList.toggle("playing",playing);
+              $("#tonearm").classList.toggle("on",playing);
+              $("#playIcon").innerHTML=playing
+                ? '<path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/>'
+                : '<path d="M8 5v14l11-7z"/>';
+            },700);
+          }catch(_){}
+        }
       }
     });
     $("#previous").addEventListener("click",()=>{
@@ -920,16 +903,7 @@
     $("#lyrics").addEventListener("wheel",()=>manualScroll=true,{passive:true});
     clearInterval(window._lyricTimer);
     window._lyricTimer=setInterval(()=>{
-      if(previewAudio&&!previewAudio.paused){
-        const position=previewAudio.currentTime*1000;
-        const duration=(previewAudio.duration||30)*1000;
-        $("#elapsed").textContent=formatTime(position/1000);
-        $("#remaining").textContent=`-${formatTime((duration-position)/1000)}`;
-        $("#progress").value=duration?String(Math.round(position/duration*1000)):"0";
-        updateLyrics(position);
-      }else{
-        updateLyrics();
-      }
+      updateLyrics();
     },500);
 
     let deferredInstallPrompt=null;
