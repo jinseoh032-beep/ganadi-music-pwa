@@ -808,9 +808,13 @@
       });
     }
 
-    function updateLyrics() {
-      if(!lyricRows.length||!youtube?.getCurrentTime)return;
-      const position=youtube.getCurrentTime()*1000;
+    function updateLyrics(positionOverride) {
+      if(!lyricRows.length)return;
+      let position=positionOverride;
+      if(!Number.isFinite(position)){
+        if(!youtube?.getCurrentTime)return;
+        position=youtube.getCurrentTime()*1000;
+      }
       $("#elapsed").textContent=formatTime(position/1000);
       const duration=youtube.getDuration?.()*1000||0;
       $("#remaining").textContent=`-${formatTime((duration-position)/1000)}`;
@@ -849,22 +853,31 @@
       }
     });
     $("#play").addEventListener("click",()=>{
-      if(!youtube)return;
-      const state=youtube.getPlayerState();
-      if(state===YT.PlayerState.PLAYING)youtube.pauseVideo();
-      else {
-        try {
-          youtube.playVideo();
-        } catch (_) {}
-        if(previewUrl){
-          if(!previewAudio){
-            previewAudio=new Audio(previewUrl);
-            previewAudio.volume=0.7;
-          }else{
-            previewAudio.src=previewUrl;
-          }
-          previewAudio.play().catch(()=>{});
+      if(previewUrl){
+        if(!previewAudio){
+          previewAudio=new Audio(previewUrl);
+          previewAudio.volume=0.75;
+        }else if(previewAudio.src!==previewUrl){
+          previewAudio.src=previewUrl;
         }
+        if(previewAudio.paused){
+          previewAudio.play().then(()=>{
+            $("#record").classList.add("playing");
+            $("#tonearm").classList.add("on");
+            $("#playIcon").innerHTML='<path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/>';
+          }).catch(()=>{});
+        }else{
+          previewAudio.pause();
+          $("#record").classList.remove("playing");
+          $("#tonearm").classList.remove("on");
+          $("#playIcon").innerHTML='<path d="M8 5v14l11-7z"/>';
+        }
+        return;
+      }
+      if(youtube){
+        const state=youtube.getPlayerState();
+        if(state===YT.PlayerState.PLAYING)youtube.pauseVideo();
+        else youtube.playVideo();
       }
     });
     $("#previous").addEventListener("click",()=>{
@@ -905,7 +918,18 @@
     $("#lyrics").addEventListener("touchmove",()=>manualScroll=true,{passive:true});
     $("#lyrics").addEventListener("wheel",()=>manualScroll=true,{passive:true});
     clearInterval(window._lyricTimer);
-    window._lyricTimer=setInterval(updateLyrics,500);
+    window._lyricTimer=setInterval(()=>{
+      if(previewAudio&&!previewAudio.paused){
+        const position=previewAudio.currentTime*1000;
+        const duration=(previewAudio.duration||30)*1000;
+        $("#elapsed").textContent=formatTime(position/1000);
+        $("#remaining").textContent=`-${formatTime((duration-position)/1000)}`;
+        $("#progress").value=duration?String(Math.round(position/duration*1000)):"0";
+        updateLyrics(position);
+      }else{
+        updateLyrics();
+      }
+    },500);
 
     let deferredInstallPrompt=null;
     window.addEventListener("beforeinstallprompt",event=>{
