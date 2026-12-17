@@ -602,6 +602,8 @@
     let lyricRows = [];
     let manualScroll = false;
     let manualTimer = null;
+    let previewAudio = null;
+    let previewUrl = "";
 
     window.onYouTubeIframeAPIReady = function () {
       youtubeReady = true;
@@ -673,6 +675,9 @@
             $("#playIcon").innerHTML=playing
               ? '<path d="M7 5h4v14H7V5zm6 0h4v14h-4V5z"/>'
               : '<path d="M8 5v14l11-7z"/>';
+            if(!playing && previewUrl) {
+              previewAudio?.pause();
+            }
           }
         }
       });
@@ -686,17 +691,88 @@
       $("#trackMeta").textContent=`${item.artist} — 추천 플레이리스트`;
       $("#labelTrack").textContent=item.title;
       $("#labelArtist").textContent=item.artist;
+      if(item.cover) {
+        $("#jacketImage").src=item.cover;
+        $("#jacketImage").onload=()=>extractColors($("#jacketImage"));
+      } else {
+        searchItunes(`${item.title} ${item.artist}`).then(found=>{
+          if(found){
+            previewUrl=found.previewUrl||previewUrl;
+            if(found.cover)$("#jacketImage").src=found.cover;
+          }
+        });
+      }
       createYouTube(item.query||`${item.title} ${item.artist}`,true);
       fetchLyrics(item.title,item.artist);
       renderPlaylist();
     }
 
+    function cleanTitle(title) {
+      return String(title||"")
+        .replace(/\s*\([^)]*\)/g," ")
+        .replace(/\s*\[[^\]]*\]/g," ")
+        .replace(/\s*feat\..*$/i," ")
+        .replace(/\s*official.*$/i," ")
+        .replace(/\b(MV|M\/V|audio|lyrics)\b/gi," ")
+        .replace(/\s{2,}/g," ")
+        .trim();
+    }
+
+    function cleanTitleForSearch(title) {
+      return cleanTitle(title);
+    }
+
+    function cleanArtistForSearch(artist) {
+      return String(artist||"")
+        .replace(/\s*feat\..*$/i," ")
+        .replace(/\s*&.*$/," ")
+        .replace(/\s{2,}/g," ")
+        .trim();
+    }
+
+    async function searchItunes(query) {
+      try {
+        let data=null;
+        for(const country of ["KR","US"]) {
+          try{
+            const response=await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=15&country=${country}`,{mode:"cors"});
+            if(!response.ok)continue;
+            const result=await response.json();
+            if(result.results?.length){data=result;break;}
+          }catch(_){}
+        }
+        if(!data?.results?.length)return null;
+        const result=data.results[0];
+        previewUrl=result.previewUrl||"";
+        const cover=(result.artworkUrl100||"").replace(/100x100/,"600x600");
+        const item={
+          title:result.trackName||query,
+          artist:result.artistName||"iTunes",
+          query:`${result.artistName||""} ${result.trackName||query}`,
+          cover,
+          previewUrl
+        };
+        $("#jacketImage").src=cover||"./ganadi-inner.png";
+        $("#jacketImage").onload=()=>extractColors($("#jacketImage"));
+        $("#trackTitle").textContent=item.title;
+        $("#trackMeta").textContent=`${item.artist} — iTunes`;
+        $("#labelTrack").textContent=item.title;
+        $("#labelArtist").textContent=item.artist;
+        fetchLyrics(item.title,item.artist);
+        return item;
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function fetchLyrics(title,artist) {
       $("#lyricsInner").innerHTML='<div class="lyric current" style="filter:none;opacity:.7">가사를 찾는 중이에요...</div>';
-      const params=new URLSearchParams({track_name:title,artist_name:artist});
+      const cleanTitle=cleanTitleForSearch(title);
+      const cleanArtist=cleanArtistForSearch(artist);
+      const params=new URLSearchParams({track_name:cleanTitle,artist_name:cleanArtist});
       try{
         let response=await fetch(`https://lrclib.net/api/get?${params}`);
-        if(!response.ok) response=await fetch(`https://lrclib.net/api/search?${params}`);
+        if(!response.ok) response=await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${cleanArtist} ${cleanTitle}`)}`);
         if(!response.ok) throw new Error();
         const data=await response.json();
         const item=Array.isArray(data)?data[0]:data;
@@ -755,12 +831,16 @@
       event.preventDefault();
       const query=$("#searchInput").value.trim();
       if(!query)return;
-      const item={title:query,artist:"YouTube 검색",query};
-      userTracks.unshift(item);
-      localStorage.setItem("ganadi-user-tracks",JSON.stringify(userTracks));
-      const all=[...recommendations,...userTracks];
-      const index=all.findIndex(track=>track.title===query&&track.artist==="YouTube 검색");
-      playTrack(index>=0?index:recommendations.length,item);
+      searchItunes(query).then(item=>{
+        if(!item){
+          item={title:query,artist:"YouTube 검색",query};
+        }
+        userTracks.unshift(item);
+        localStorage.setItem("ganadi-user-tracks",JSON.stringify(userTracks));
+        const all=[...recommendations,...userTracks];
+        const index=all.findIndex(track=>track.title===item.title&&track.artist===item.artist);
+        playTrack(index>=0?index:recommendations.length,item);
+      });
     });
     $("#progress").addEventListener("input",()=>{
       if(youtube?.seekTo){
@@ -772,7 +852,20 @@
       if(!youtube)return;
       const state=youtube.getPlayerState();
       if(state===YT.PlayerState.PLAYING)youtube.pauseVideo();
-      else youtube.playVideo();
+      else {
+        try {
+          youtube.playVideo();
+        } catch (_) {}
+        if(previewUrl){
+          if(!previewAudio){
+            previewAudio=new Audio(previewUrl);
+            previewAudio.volume=0.7;
+          }else{
+            previewAudio.src=previewUrl;
+          }
+          previewAudio.play().catch(()=>{});
+        }
+      }
     });
     $("#previous").addEventListener("click",()=>{
       const all=[...recommendations,...userTracks];
